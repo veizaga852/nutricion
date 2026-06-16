@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Pacientes del Usuario</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+    <div class="container mt-4">
+
+        <!-- CABECERA -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h4 id="tituloPagina">Pacientes</h4>
+                <small class="text-muted">Gestión y asignación de pacientes</small>
+            </div>
+            <div class="d-flex gap-2">
+                <button id="btnVolverUsuarios" class="btn btn-outline-secondary btn-sm" onclick="volverUsuarios()">
+                    ← Volver a usuarios
+                </button>
+                <button class="btn btn-outline-primary" onclick="irAlimentos()">
+                    Gestión de alimentos
+                </button>
+                <button class="btn btn-outline-danger btn-sm" onclick="logout()">
+                    Cerrar sesión
+                </button>
+            </div>
+        </div>
+
+        <!-- BOTÓN NUEVO -->
+        <div class="d-flex gap-2 mb-3">
+            <button class="btn btn-success" onclick="abrirModalNuevo()">
+                + Nuevo paciente
+            </button>
+        </div>
+
+        <!-- FILTROS -->
+        <div class="row mb-3">
+            <div class="col-md-6 mb-2">
+                <input type="text" id="filtroTexto" class="form-control" placeholder="Buscar por nombre o carnet..."
+                    oninput="aplicarFiltros()">
+            </div>
+            <div class="col-md-3 mb-2">
+                <select id="filtroGenero" class="form-select" onchange="aplicarFiltros()">
+                    <option value="">Todos los géneros</option>
+                    <option value="Masculino">Masculino</option>
+                    <option value="Femenino">Femenino</option>
+                    <option value="Otro">Otro</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- TABLA -->
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead class="table-dark">
+                    <tr>
+
+                        <th>Carnet</th>
+                        <th>Nombre completo</th>
+                        <th>Género</th>
+                        <!--<th>Edad</th>
+                        <th>Teléfono</th>-->
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaPacientes"></tbody>
+            </table>
+        </div>
+
+        <!-- PAGINACIÓN -->
+        <nav>
+            <ul class="pagination justify-content-center" id="paginacion"></ul>
+        </nav>
+
+    </div>
+
+    <!-- MODAL PACIENTE -->
+    <div class="modal fade" id="modalPaciente" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitulo"></h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" id="pacienteId">
+
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <input class="form-control" id="numero_carnet" placeholder="Número de carnet">
+                        </div>
+                        <div class="col-md-4">
+                            <input class="form-control" id="nombre" placeholder="Nombre">
+                        </div>
+                        <div class="col-md-4">
+                            <input class="form-control" id="apellido_paterno" placeholder="Apellido paterno">
+                        </div>
+                        <div class="col-md-4">
+                            <input class="form-control" id="apellido_materno" placeholder="Apellido materno">
+                        </div>
+                        <div class="col-md-4">
+                            <input type="date" class="form-control" id="fecha_nacimiento">
+                        </div>
+                        <div class="col-md-4">
+                            <select class="form-select" id="genero">
+                                <option value="">Género</option>
+                                <option value="Masculino">Masculino</option>
+                                <option value="Femenino">Femenino</option>
+                                <option value="Otro">Otro</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <input class="form-control" id="estado_civil" placeholder="Estado civil">
+                        </div>
+                        <div class="col-md-4">
+                            <input class="form-control" id="ocupacion" placeholder="Ocupación">
+                        </div>
+                        <div class="col-md-4">
+                            <input class="form-control" id="procedencia" placeholder="Procedencia">
+                        </div>
+                        <div class="col-md-6">
+                            <input class="form-control" id="direccion" placeholder="Dirección">
+                        </div>
+                        <div class="col-md-6">
+                            <input class="form-control" id="telefono" placeholder="Teléfono">
+                        </div>
+                        <div class="col-md-12">
+                            <input type="file" class="form-control" id="fotografia" accept="image/*">
+                        </div>
+                        <div class="col-md-12 text-center">
+                            <img id="fotoPreview" class="img-thumbnail mt-2" style="max-height:200px; display:none;">
+                        </div>
+                    </div>
+
+                    <small class="text-muted">
+                        Campos obligatorios: carnet, nombre, apellido paterno,
+                        fecha de nacimiento y género.
+                    </small>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button class="btn btn-primary" onclick="guardarPaciente()">Guardar</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL FRECUENCIA ALIMENTARIA -->
+    <div class="modal fade" id="modalFrecuencia" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="tituloFrecuencia"></h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm align-middle">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Alimento</th>
+                                    <th>Veces en dietas</th>
+                                    <th>Veces en tiempos</th>
+                                    <th>Cantidad total (g)</th>
+                                    <th>Energía total (kcal)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaFrecuencia"></tbody>
+                        </table>
+                    </div>
+
+                    <small class="text-muted">
+                        * Frecuencia inferida a partir de las dietas del paciente.
+                    </small>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">
+                        Cerrar
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        /* =============================
+           SEGURIDAD
+        ============================= */
+        const token = localStorage.getItem('token');
+        const rolUsuario = localStorage.getItem('rol');
+        if (!token) window.location.href = 'login.html';
+
+        /* =============================
+        CONTROL POR ROL
+        ============================= */
+        if (rolUsuario !== 'admin') {
+            const btnVolver = document.getElementById('btnVolverUsuarios');
+            if (btnVolver) btnVolver.style.display = 'none';
+        }
+
+        /* =============================
+           PARAMETROS URL
+        ============================= */
+        const params = new URLSearchParams(window.location.search);
+        const usuarioId = params.get('usuario');
+        const nombreUsuario = params.get('nombre');
+        console.log(nombreUsuario);
+        if (!usuarioId) window.location.href = 'usuarios.html';
+        tituloPagina.textContent = `Pacientes de ${decodeURIComponent(nombreUsuario)}`;
+
+        /* =============================
+           VARIABLES
+        ============================= */
+        let pacientesGlobal = [];
+        let pacientesFiltrados = [];
+        let paginaActual = 1;
+        const porPagina = 10;
+
+        /* =============================
+           CARGAR PACIENTES
+        ============================= */
+        async function cargarPacientes() {
+            const res = await fetch(`/api/asignaciones/usuario/${usuarioId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            pacientesGlobal = await res.json();
+            pacientesFiltrados = pacientesGlobal;
+            paginaActual = 1;
+            renderizarPagina();
+        }
+
+        /* =============================
+           RENDER TABLA
+        ============================= */
+        function renderizarPacientes(lista) {
+            tablaPacientes.innerHTML = '';
+
+            lista.forEach(p => {
+                tablaPacientes.innerHTML += `
+        <tr>
+            
+            <td>${p.numero_carnet}</td>
+            <td>${p.nombre} ${p.apellido_paterno} ${p.apellido_materno}</td>
+            <td>${p.genero}</td>
+            <!--<td>${calcularEdad(p.fecha_nacimiento)}</td>
+            <td>${p.telefono || ''}</td>-->
+            <td>
+                <button class="btn btn-info btn-sm mb-1"
+                    onclick="verDietas(${p.id}, '${p.nombre} ${p.apellido_paterno}')">
+                    Ver dietas
+                </button>
+
+                <button class="btn btn-secondary btn-sm mb-1"
+                    onclick="verFrecuencia(${p.id}, '${p.nombre} ${p.apellido_paterno}')">
+                    Frecuencia de consumo
+                </button>
+
+                <button class="btn btn-warning btn-sm mb-1"
+                    onclick="abrirModalEditar(${p.id})">
+                    Editar paciente
+                </button>
+                <button class="btn btn-danger btn-sm mb-1"
+                    onclick="eliminarPaciente(${p.id})">
+                    Eliminar paciente
+                </button>
+            </td>
+        </tr>`;
+            });
+        }
+
+        /* =============================
+           PAGINACIÓN
+        ============================= */
+        function renderizarPagina() {
+            const inicio = (paginaActual - 1) * porPagina;
+            const fin = inicio + porPagina;
+            renderizarPacientes(pacientesFiltrados.slice(inicio, fin));
+            renderizarPaginacion();
+        }
+
+        function renderizarPaginacion() {
+            const total = Math.ceil(pacientesFiltrados.length / porPagina);
+            paginacion.innerHTML = '';
+            for (let i = 1; i <= total; i++) {
+                paginacion.innerHTML += `
+        <li class="page-item ${i === paginaActual ? 'active' : ''}">
+            <button class="page-link" onclick="cambiarPagina(${i})">${i}</button>
+        </li>`;
+            }
+        }
+
+        function cambiarPagina(n) {
+            paginaActual = n;
+            renderizarPagina();
+        }
+
+        /* =============================
+           FILTROS
+        ============================= */
+        function aplicarFiltros() {
+            const texto = filtroTexto.value.toLowerCase();
+            const genero = filtroGenero.value;
+
+            pacientesFiltrados = pacientesGlobal.filter(p =>
+                (p.nombre.toLowerCase().includes(texto) ||
+                    p.numero_carnet.toLowerCase().includes(texto)) &&
+                (genero === '' || p.genero === genero)
+            );
+
+            paginaActual = 1;
+            renderizarPagina();
+        }
+
+        /* =============================
+           MODAL
+        ============================= */
+        function abrirModalNuevo() {
+            pacienteId.value = '';
+            document.querySelectorAll('#modalPaciente input, #modalPaciente select')
+                .forEach(e => e.value = '');
+            fotoPreview.style.display = 'none';
+            modalTitulo.textContent = 'Nuevo paciente';
+            new bootstrap.Modal(modalPaciente).show();
+        }
+
+        function abrirModalEditar(id) {
+            const p = pacientesGlobal.find(x => x.id === id);
+            if (!p) return;
+
+            pacienteId.value = p.id;
+            numero_carnet.value = p.numero_carnet;
+            nombre.value = p.nombre;
+            apellido_paterno.value = p.apellido_paterno;
+            apellido_materno.value = p.apellido_materno || '';
+            fecha_nacimiento.value = p.fecha_nacimiento?.substring(0, 10);
+            genero.value = p.genero;
+            estado_civil.value = p.estado_civil || '';
+            ocupacion.value = p.ocupacion || '';
+            procedencia.value = p.procedencia || '';
+            direccion.value = p.direccion || '';
+            telefono.value = p.telefono || '';
+            fotografia.value = '';
+
+            if (p.fotografia_base64) {
+                fotoPreview.src = `data:${p.fotografia_tipo};base64,${p.fotografia_base64}`;
+                fotoPreview.style.display = 'block';
+            } else {
+                fotoPreview.style.display = 'none';
+            }
+
+            modalTitulo.textContent = 'Editar paciente';
+            new bootstrap.Modal(modalPaciente).show();
+        }
+
+        /* =============================
+           GUARDAR
+        ============================= */
+        async function guardarPaciente() {
+            const id = pacienteId.value;
+            const formData = new FormData();
+
+            // 1️⃣ Campos de texto
+            [
+                'numero_carnet', 'nombre', 'apellido_paterno', 'apellido_materno',
+                'fecha_nacimiento', 'genero', 'estado_civil', 'ocupacion',
+                'procedencia', 'direccion', 'telefono'
+            ].forEach(campo => {
+                formData.append(campo, document.getElementById(campo).value);
+            });
+
+            // 2️⃣ Fotografía (solo si existe)
+            if (fotografia.files && fotografia.files[0]) {
+                formData.append('fotografia', fotografia.files[0]);
+            }
+
+            // 3️⃣ Guardar paciente
+            const resPaciente = await fetch(
+                id ? `/api/pacientes/${id}` : '/api/pacientes',
+                {
+                    method: id ? 'PUT' : 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}` // ❗ NO Content-Type
+                    },
+                    body: formData
+                }
+            );
+
+            const paciente = await resPaciente.json();
+
+            // 4️⃣ Manejo de errores
+            if (paciente.error) {
+                alert(paciente.error);
+                return;
+            }
+
+            // 5️⃣ Asignar solo si es nuevo
+            if (!id) {
+                await fetch('/api/asignaciones', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        usuario_id: usuarioId,
+                        paciente_id: paciente.id
+                    })
+                });
+            }
+
+            // 6️⃣ Feedback y cierre
+            alert(paciente.mensaje || 'Paciente guardado correctamente');
+            bootstrap.Modal.getInstance(modalPaciente).hide();
+            cargarPacientes();
+        }
+
+        /* =============================
+                   ELIMINAR
+                ============================= */
+        async function eliminarPaciente(id) {
+            if (!confirm('¿Eliminar paciente?')) return;
+
+            const res = await fetch(`/api/pacientes/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            const data = await res.json();
+            alert(data.mensaje || data.error);
+            cargarPacientes();
+        }
+
+        function verDietas(pacienteId, nombrePaciente) {
+            const nombre = encodeURIComponent(nombrePaciente);
+            const usuario = params.get('usuario');
+            const usuarioNombre = params.get('nombre');
+
+            window.location.href =
+                `dietas_paciente.html?paciente=${pacienteId}&nombre=${nombre}` +
+                `&usuario=${usuario}&usuario_nombre=${usuarioNombre}`;
+        }
+
+        /* =============================
+           NAVEGACIÓN
+        ============================= */
+        function volverUsuarios() {
+            window.location.href = 'usuarios.html';
+        }
+
+        function irAlimentos() {
+            const usuarioId = params.get('usuario');
+            const nombreUsuario = params.get('nombre');
+            window.location.href = `alimentos.html?usuario=${usuarioId}&nombre=${nombreUsuario}`;
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        /* =============================
+           FOTO PREVIEW
+        ============================= */
+        fotografia.addEventListener('change', () => {
+            const file = fotografia.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    fotoPreview.src = e.target.result;
+                    fotoPreview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function calcularEdad(fechaNacimiento) {
+            if (!fechaNacimiento) return '';
+
+            const hoy = new Date();
+            const nacimiento = new Date(fechaNacimiento);
+
+            let edad = hoy.getFullYear() - nacimiento.getFullYear();
+            const mes = hoy.getMonth() - nacimiento.getMonth();
+
+            if (mes < 0 || (mes === 0 && hoy.getDate() < nacimiento.getDate())) {
+                edad--;
+            }
+
+            return edad;
+        }
+
+        /* =============================
+        FRECUENCIA ALIMENTARIA
+        ============================= */
+        async function verFrecuencia(pacienteId, nombrePaciente) {
+            tituloFrecuencia.textContent =
+                `Frecuencia de consumo – ${nombrePaciente}`;
+
+            tablaFrecuencia.innerHTML = `
+        <tr>
+            <td colspan="5" class="text-center text-muted">
+                Cargando...
+            </td>
+        </tr>`;
+
+            new bootstrap.Modal(modalFrecuencia).show();
+
+            try {
+                const res = await fetch(
+                    `/api/pacientes/${pacienteId}/frecuencia-inferida`,
+                    {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    }
+                );
+
+                const data = await res.json();
+
+                if (!data.length) {
+                    tablaFrecuencia.innerHTML = `
+                <tr>
+                    <td colspan="5" class="text-center text-muted">
+                        No hay datos de frecuencia para este paciente
+                    </td>
+                </tr>`;
+                    return;
+                }
+
+                tablaFrecuencia.innerHTML = '';
+
+                data.forEach(a => {
+                    tablaFrecuencia.innerHTML += `
+                <tr>
+                    <td>${a.alimento}</td>
+                    <td class="text-center">${a.veces_en_dietas}</td>
+                    <td class="text-center">${a.veces_en_tiempos}</td>
+                    <td class="text-end">${Number(a.cantidad_total_g).toFixed(1)}</td>
+                    <td class="text-end">${Number(a.energia_total_kcal).toFixed(2)}</td>
+                </tr>`;
+                });
+
+            } catch (err) {
+                console.error(err);
+                tablaFrecuencia.innerHTML = `
+            <tr>
+                <td colspan="5" class="text-center text-danger">
+                    Error al cargar la frecuencia alimentaria
+                </td>
+            </tr>`;
+            }
+        }
+
+        /* =============================
+           INICIO
+        ============================= */
+        cargarPacientes();
+    </script>
+
+</body>
+
+</html>

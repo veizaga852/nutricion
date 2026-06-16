@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Dietas del Paciente</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+</head>
+
+<body class="bg-light">
+
+    <div class="container mt-4">
+
+        <!-- CABECERA -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h4 id="tituloPagina">Dietas</h4>
+                <small class="text-muted">Dietas asignadas al paciente</small>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-secondary btn-sm" onclick="volverPacientes()">
+                    ← Volver a pacientes
+                </button>
+                <button class="btn btn-outline-danger btn-sm" onclick="logout()">
+                    Cerrar sesión
+                </button>
+            </div>
+        </div>
+
+        <!-- DATOS DEL PACIENTE -->
+        <div class="card mb-3">
+            <div class="card-body">
+                <h6 class="card-title mb-3">Datos del paciente</h6>
+
+                <div class="row align-items-center">
+                    <!-- FOTO -->
+                    <div class="col-md-4 text-center">
+                        <img id="dpFoto" class="img-thumbnail" style="width:280px; height:280px; object-fit:cover;"
+                            alt="Foto del paciente">
+                    </div>
+
+                    <!-- DATOS -->
+                    <div class="col-md-8">
+                        <div class="row">
+                            <div class="col-md-4 mb-1">
+                                <strong>Nombre:</strong>
+                                <span id="dpNombre"></span>
+                            </div>
+                            <div class="col-md-4 mb-1">
+                                <strong>Edad:</strong>
+                                <span id="dpEdad"></span>
+                            </div>
+                            <div class="col-md-4 mb-1">
+                                <strong>Género:</strong>
+                                <span id="dpGenero"></span>
+                            </div>
+                            <div class="col-md-4 mb-1">
+                                <strong>Carnet:</strong>
+                                <span id="dpCarnet"></span>
+                            </div>
+                            <div class="col-md-4 mb-1">
+                                <strong>Teléfono:</strong>
+                                <span id="dpTelefono"></span>
+                            </div>
+                            <div class="col-md-4 mb-1">
+                                <strong>Estado civil:</strong>
+                                <span id="dpCivil"></span>
+                            </div>
+                            <div class="col-md-4 mb-1">
+                                <strong>Ocupacion:</strong>
+                                <span id="dpOcupacion"></span>
+                            </div>
+                            <div class="col-md-4 mb-1">
+                                <strong>Direccion:</strong>
+                                <span id="dpDireccion"></span>
+                            </div>
+                            <div class="col-md-4 mb-1">
+                                <strong>Procedencia:</strong>
+                                <span id="dpProcedencia"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTÓN NUEVA DIETA -->
+        <div class="d-flex gap-2 mb-3">
+            <button class="btn btn-success" onclick="abrirModalNuevo()">
+                + Nueva dieta
+            </button>
+        </div>
+
+        <!-- FILTROS -->
+        <div class="row mb-3">
+            <div class="col-md-6 mb-2">
+                <input type="text" id="filtroTexto" class="form-control" placeholder="Buscar por nombre de dieta..."
+                    oninput="aplicarFiltros()">
+            </div>
+        </div>
+
+        <!-- TABLA -->
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead class="table-dark">
+                    <tr>
+
+                        <th>Nombre de la dieta</th>
+                        <th>Peso (kg)</th>
+                        <th>Talla (cm)</th>
+                        <th>Fecha de consulta</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaDietas"></tbody>
+            </table>
+        </div>
+
+        <!-- PAGINACIÓN -->
+        <nav>
+            <ul class="pagination justify-content-center" id="paginacion"></ul>
+        </nav>
+
+    </div>
+
+    <!-- MODAL DIETA -->
+    <div class="modal fade" id="modalDieta" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitulo"></h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" id="dietaId">
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <input class="form-control" id="nombre" placeholder="Nombre de la dieta">
+                        </div>
+                        <div class="col-md-4">
+                            <input type="number" step="0.01" class="form-control" id="peso" placeholder="Peso (kg)">
+                        </div>
+                        <div class="col-md-4">
+                            <input type="number" step="0.01" class="form-control" id="talla" placeholder="Talla (cm)">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Nivel de actividad fisica</label>
+                            <select id="nivel_actividad" class="form-select">
+                                <option value="">Seleccione...</option>
+                                <option>sedentario</option>
+                                <option>ligero</option>
+                                <option>moderado</option>
+                                <option>activo</option>
+                                <option>muy_activo</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Calorias para la dieta</label>
+                            <input type="number" class="form-control" id="calorias" placeholder="Recomendado diario">
+                        </div>
+
+                        <div></div>
+
+                        <div class="col-md-12 text-center">
+                            <label class="form-label">Datos bioquimicos (opcionales)</label>
+                        </div>
+
+                        <div class="col-md-2">
+                            <input type="number" class="form-control" id="glucosa" placeholder="Glucosa (mg/dL)">
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" class="form-control" id="hba1c" placeholder="HbA1c (%)">
+                        </div>
+
+                        <div class="col-md-2">
+                            <input type="number" class="form-control" id="colesterol_total"
+                                placeholder="Colesterol total (mg/dL)">
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" class="form-control" id="ldl" placeholder="LDL (mg/dL)">
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" class="form-control" id="hdl" placeholder="HDL (mg/dL)">
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" class="form-control" id="trigliceridos"
+                                placeholder="Trigliceridos (mg/dL)">
+                        </div>
+
+                        <div class="col-md-2">
+                            <input type="number" class="form-control" id="albumina" placeholder="Albumina (g/dL)">
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" class="form-control" id="proteinas_totales"
+                                placeholder="Proteinas totales (g/dL)">
+                        </div>
+
+                        <div class="col-md-2">
+                            <input type="number" class="form-control" id="hemoglobina" placeholder="Hemoglobina (g/dL)">
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" class="form-control" id="ferritina" placeholder="Ferritina (ng/mL)">
+                        </div>
+
+                        <div class="col-md-2">
+                            <input type="number" class="form-control" id="calcio" placeholder="Calcio (mg/dL)">
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" class="form-control" id="fosforo" placeholder="Fosforo (mg/dL)">
+                        </div>
+
+                        <div class="col-md-2">
+                            <input type="number" class="form-control" id="vitamina_d" placeholder="Vitamina D (ng/mL)">
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" class="form-control" id="vitamina_b12"
+                                placeholder="Vitamina B12 (pg/mL)">
+                        </div>
+                    </div>
+
+                    <small class="text-muted">
+                        Campos obligatorios: Nombre de la dieta, peso, talla,
+                        nivel de actividad y calorias para la dieta.
+                    </small>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button class="btn btn-primary" onclick="guardarDieta()">Guardar</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DETALLES DIETA -->
+    <div class="modal fade" id="modalDetallesDieta" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Interpretación de estado nutricional</h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div id="contenidoDetallesDieta" class="row g-2"></div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">
+                        Cerrar
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        /* =============================
+           SEGURIDAD
+        ============================= */
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = 'login.html';
+
+        /* =============================
+           PARAMETROS URL
+        ============================= */
+        const params = new URLSearchParams(window.location.search);
+        const pacienteId = params.get('paciente');
+        const nombrePaciente = params.get('nombre');
+
+        const usuarioId = params.get('usuario');
+        const nombreUsuario = params.get('usuario_nombre');
+        console.log(nombreUsuario);
+        if (!pacienteId) window.location.href = 'pacientes.html';
+
+        tituloPagina.textContent = `Dietas de ${decodeURIComponent(nombrePaciente)}`;
+
+        /* =============================
+           VARIABLES
+        ============================= */
+        let dietasGlobal = [];
+        let dietasFiltradas = [];
+        let paginaActual = 1;
+        const porPagina = 10;
+
+        /* =============================
+           CARGAR DIETAS
+        ============================= */
+        async function cargarDietas() {
+            const res = await fetch(`/api/pacientes/${pacienteId}/dietas`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            dietasGlobal = await res.json();
+            dietasFiltradas = dietasGlobal;
+            paginaActual = 1;
+            renderizarPagina();
+        }
+
+        /* =============================
+           RENDER TABLA
+        ============================= */
+        function renderizarDietas(lista) {
+            tablaDietas.innerHTML = '';
+
+            lista.forEach(d => {
+                tablaDietas.innerHTML += `
+        <tr>
+        
+            <td>${d.nombre}</td>
+            <td>${d.peso}</td>
+            <td>${d.talla}</td>
+            <td>${d.fecha_creacion?.substring(0, 10)}</td>
+            <td>
+                <button class="btn btn-info btn-sm mb-1"
+                    onclick="verTiempos(${d.id}, '${encodeURIComponent(d.nombre)}')">
+                    Ver tiempos
+                </button>
+                <button class="btn btn-secondary btn-sm mb-1"
+                    onclick="verDetallesDieta(${d.id})">
+                    Estado nutricional
+                </button>
+                <button class="btn btn-success btn-sm mb-1"
+                    onclick="exportarExcel(${d.id}, '${d.nombre}')">
+                    Excel
+                </button>
+                <button class="btn btn-warning btn-sm"
+                    onclick="abrirModalEditar(${d.id})">
+                    Editar dieta
+                </button>
+                <button class="btn btn-info btn-sm mb-1"
+                    onclick="duplicarDieta(${d.id})">
+                    Duplicar dieta
+                </button>
+                <button class="btn btn-sm btn-danger" onclick="eliminarDieta(${d.id})">Eliminar dieta</button>
+            </td>
+        </tr>`;
+            });
+        }
+
+        /* =============================
+           PAGINACIÓN
+        ============================= */
+        function renderizarPagina() {
+            const inicio = (paginaActual - 1) * porPagina;
+            const fin = inicio + porPagina;
+            renderizarDietas(dietasFiltradas.slice(inicio, fin));
+            renderizarPaginacion();
+        }
+
+        function renderizarPaginacion() {
+            const total = Math.ceil(dietasFiltradas.length / porPagina);
+            paginacion.innerHTML = '';
+
+            for (let i = 1; i <= total; i++) {
+                paginacion.innerHTML += `
+        <li class="page-item ${i === paginaActual ? 'active' : ''}">
+            <button class="page-link" onclick="cambiarPagina(${i})">${i}</button>
+        </li>`;
+            }
+        }
+
+        function cambiarPagina(n) {
+            paginaActual = n;
+            renderizarPagina();
+        }
+
+        /* =============================
+           FILTROS
+        ============================= */
+        function aplicarFiltros() {
+            const texto = filtroTexto.value.toLowerCase();
+
+            dietasFiltradas = dietasGlobal.filter(d =>
+                d.nombre.toLowerCase().includes(texto)
+            );
+
+            paginaActual = 1;
+            renderizarPagina();
+        }
+
+        /* =============================
+           MODAL
+        ============================= */
+        function abrirModalNuevo() {
+            dietaId.value = '';
+            nombre.value = '';
+            peso.value = '';
+            talla.value = '';
+            nivel_actividad.value = '';
+            calorias.value = '';
+
+            glucosa.value = '';
+            hba1c.value = '';
+
+            colesterol_total.value = '';
+            ldl.value = '';
+            hdl.value = '';
+            trigliceridos.value = '';
+
+            albumina.value = '';
+            proteinas_totales.value = '';
+
+            hemoglobina.value = '';
+            ferritina.value = '';
+
+            calcio.value = '';
+            fosforo.value = '';
+
+            vitamina_d.value = '';
+            vitamina_b12.value = '';
+
+            modalTitulo.textContent = 'Nueva dieta';
+            new bootstrap.Modal(modalDieta).show();
+        }
+
+        function abrirModalEditar(id) {
+            const d = dietasGlobal.find(x => x.id === id);
+            if (!d) return;
+
+            dietaId.value = d.id;
+            nombre.value = d.nombre;
+            peso.value = d.peso;
+            talla.value = d.talla;
+            nivel_actividad.value = d.nivel_actividad;
+            calorias.value = d.calorias;
+
+            glucosa.value = d.glucosa;
+            hba1c.value = d.hba1c;
+
+            colesterol_total.value = d.colesterol_total;
+            ldl.value = d.ldl;
+            hdl.value = d.hdl;
+            trigliceridos.value = d.trigliceridos;
+
+            albumina.value = d.albumina;
+            proteinas_totales.value = d.proteinas_totales;
+
+            hemoglobina.value = d.hemoglobina;
+            ferritina.value = d.ferritina;
+
+            calcio.value = d.calcio;
+            fosforo.value = d.fosforo;
+
+            vitamina_d.value = d.vitamina_d;
+            vitamina_b12.value = d.vitamina_b12;
+
+            modalTitulo.textContent = 'Editar dieta';
+            new bootstrap.Modal(modalDieta).show();
+        }
+
+        /* =============================
+           GUARDAR
+        ============================= */
+        async function guardarDieta() {
+            const id = dietaId.value;
+
+            const pacienteId = params.get('paciente');
+
+            if (!pacienteId) {
+                alert('Paciente no identificado');
+                return;
+            }
+
+            const datos = {
+                nombre: nombre.value.trim(),
+                peso: parseFloat(peso.value),
+                talla: parseFloat(talla.value),
+                nivel_actividad: nivel_actividad.value,
+                calorias: parseFloat(calorias.value),
+
+                glucosa: parseFloat(glucosa.value),
+                hba1c: parseFloat(hba1c.value),
+
+                colesterol_total: parseFloat(colesterol_total.value),
+                ldl: parseFloat(ldl.value),
+                hdl: parseFloat(hdl.value),
+                trigliceridos: parseFloat(trigliceridos.value),
+
+                albumina: parseFloat(albumina.value),
+                proteinas_totales: parseFloat(proteinas_totales.value),
+
+                hemoglobina: parseFloat(hemoglobina.value),
+                ferritina: parseFloat(ferritina.value),
+
+                calcio: parseFloat(calcio.value),
+                fosforo: parseFloat(fosforo.value),
+
+                vitamina_d: parseFloat(vitamina_d.value),
+                vitamina_b12: parseFloat(vitamina_b12.value)
+            };
+
+            const resDieta = await fetch(
+                id ? `/api/dietas/${id}` : '/api/dietas',
+                {
+                    method: id ? 'PUT' : 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(datos)
+                }
+            );
+
+            const dieta = await resDieta.json();
+
+            if (dieta.error) {
+                alert(dieta.error);
+                return;
+            }
+
+            // 👇 ASIGNACIÓN
+            if (!id) {
+                const resAsignacion = await fetch('/api/pacientes-dietas', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        paciente_id: pacienteId,
+                        dieta_id: dieta.dieta.id
+                    })
+                });
+
+                const asignacion = await resAsignacion.json();
+
+                if (asignacion.error) {
+                    alert(asignacion.error);
+                    return;
+                }
+            }
+
+            alert('Dieta creada y asignada correctamente');
+            bootstrap.Modal.getInstance(modalDieta).hide();
+            cargarDietas();
+        }
+
+        async function eliminarDieta(id) {
+            if (!confirm('¿Eliminar dieta?')) return;
+
+            await fetch(`/api/dietas/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            cargarDietas();
+        }
+
+
+        async function duplicarDieta(id) {
+            const original = dietasGlobal.find(d => d.id === id);
+            if (!original) {
+                alert('No se encontró la dieta a duplicar');
+                return;
+            }
+
+            if (!confirm(`¿Duplicar la dieta "${original.nombre}"?`)) return;
+
+            // 1. Crear copia SIN id ni fecha
+            const copia = {
+                nombre: `${original.nombre}`,
+                peso: original.peso,
+                talla: original.talla,
+                nivel_actividad: original.nivel_actividad,
+                calorias: original.calorias,
+
+                glucosa: original.glucosa,
+                hba1c: original.hba1c,
+
+                colesterol_total: original.colesterol_total,
+                ldl: original.ldl,
+                hdl: original.hdl,
+                trigliceridos: original.trigliceridos,
+
+                albumina: original.albumina,
+                proteinas_totales: original.proteinas_totales,
+
+                hemoglobina: original.hemoglobina,
+                ferritina: original.ferritina,
+
+                calcio: original.calcio,
+                fosforo: original.fosforo,
+
+                vitamina_d: original.vitamina_d,
+                vitamina_b12: original.vitamina_b12
+            };
+
+            // 2. Crear nueva dieta
+            const resDieta = await fetch('/api/dietas', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(copia)
+            });
+
+            const nuevaDieta = await resDieta.json();
+
+            if (nuevaDieta.error) {
+                alert(nuevaDieta.error);
+                return;
+            }
+
+            // 3. Asignar al mismo paciente
+            const resAsignacion = await fetch('/api/pacientes-dietas', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    paciente_id: pacienteId,
+                    dieta_id: nuevaDieta.dieta.id
+                })
+            });
+
+            const asignacion = await resAsignacion.json();
+            if (asignacion.error) {
+                alert(asignacion.error);
+                return;
+            }
+
+            alert('Dieta duplicada correctamente');
+            cargarDietas();
+        }
+
+
+        function verTiempos(dietaId, nombreDieta) {
+            const pacienteId = params.get('paciente');
+            const nombrePaciente = params.get('nombre');
+
+            window.location.href =
+                `dietas_tiempos_alimentacion.html` +
+                `?dieta=${dietaId}` +
+                `&nombre=${nombreDieta}` +
+                `&paciente=${pacienteId}` +
+                `&paciente_nombre=${encodeURIComponent(nombrePaciente)}` +
+                `&usuario=${usuarioId}` +
+                `&nombre_usuario=${nombreUsuario}`
+                ;
+        }
+
+        function calcularEdad(fechaNacimiento) {
+            if (!fechaNacimiento) return '';
+
+            const hoy = new Date();
+            const nacimiento = new Date(fechaNacimiento);
+
+            let edad = hoy.getFullYear() - nacimiento.getFullYear();
+            const m = hoy.getMonth() - nacimiento.getMonth();
+
+            if (m < 0 || (m === 0 && hoy.getDate() < nacimiento.getDate())) {
+                edad--;
+            }
+
+            return edad;
+        }
+
+        async function cargarDatosPaciente() {
+            const res = await fetch(`/api/pacientes/${pacienteId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            const p = await res.json();
+            if (p.error) return;
+
+            dpNombre.textContent =
+                `${p.nombre} ${p.apellido_paterno} ${p.apellido_materno || ''}`;
+
+            dpGenero.textContent = p.genero;
+            dpEdad.textContent = calcularEdad(p.fecha_nacimiento);
+            dpCarnet.textContent = p.numero_carnet;
+            dpTelefono.textContent = p.telefono || '—';
+            dpCivil.textContent = p.estado_civil || '—';
+            dpOcupacion.textContent = p.ocupacion || '—';
+            dpDireccion.textContent = p.direccion || '—';
+            dpProcedencia.textContent = p.procedencia || '—';
+
+            // FOTO
+            if (p.fotografia_base64) {
+                dpFoto.src = `data:${p.fotografia_tipo};base64,${p.fotografia_base64}`;
+            } else {
+                dpFoto.src = 'img/avatar.png'; // imagen por defecto
+            }
+        }
+
+        function volverPacientes() {
+            window.location.href =
+                `pacientes_usuario.html?usuario=${usuarioId}&nombre=${nombreUsuario}`;
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        /* =============================
+           INICIO
+        ============================= */
+
+        cargarDatosPaciente();
+        cargarDietas();
+
+        function calcularRecomendados({ genero, edad, peso, talla, calorias }) {
+            if (!genero || !edad || !peso || !talla) return null;
+
+            const esHombre = genero.toLowerCase().startsWith('m');
+
+            /* =============================
+               ENERGÍA (Mifflin-St Jeor)
+            ============================= 
+            let tmb;
+            if (esHombre) {
+                tmb = (10 * peso) + (6.25 * talla) - (5 * edad) + 5;
+            } else {
+                tmb = (10 * peso) + (6.25 * talla) - (5 * edad) - 161;
+            }
+
+            const energia_kcal = tmb * 1.55; // actividad moderada*/
+            const energia_kcal = calorias;
+
+            /* =============================
+               MACRONUTRIENTES
+            ============================= */
+            const proteina_g = (energia_kcal * 0.15) / 4;
+            const cho_total_g = (energia_kcal * 0.55) / 4;
+            const grasa_g = (energia_kcal * 0.30) / 9;
+            const fibra_cruda_g = (energia_kcal / 1000) * 14;
+
+            /* =============================
+               MINERALES (RDA)
+            ============================= */
+            const calcio_mg = 1000;
+            const fosforo_mg = 700;
+            const hierro_mg = esHombre ? 8 : 18;
+
+            /* =============================
+               MICRONUTRIENTES
+            ============================= */
+            const vitamina_a_ug = esHombre ? 900 : 700;
+            const tiamina_mg = esHombre ? 1.2 : 1.1;
+            const riboflavina_mg = esHombre ? 1.3 : 1.1;
+            const niacina_mg = esHombre ? 16 : 14;
+            const vitamina_c_mg = esHombre ? 90 : 75;
+
+            return {
+                energia_kcal,
+                proteina_g,
+                grasa_g,
+                cho_total_g,
+                fibra_cruda_g,
+                calcio_mg,
+                fosforo_mg,
+                hierro_mg,
+                vitamina_a_ug,
+                tiamina_mg,
+                riboflavina_mg,
+                niacina_mg,
+                vitamina_c_mg
+            };
+        }
+
+        //decimales
+        function f(num, dec = 2) {
+            if (num === '' || num === null || num === undefined) return '';
+            return Number(num.toFixed(dec));
+        }
+
+        //ancho de las celdas
+        function autoAjustarColumnas(ws, filas) {
+            const colKeys = Object.keys(filas[0]);
+
+            const colWidths = colKeys.map(key => {
+                let maxLen = key.length; // ancho del encabezado
+
+                filas.forEach(fila => {
+                    const valor = fila[key];
+                    if (valor !== null && valor !== undefined) {
+                        const len = valor.toString().length;
+                        if (len > maxLen) maxLen = len;
+                    }
+                });
+
+                return { wch: maxLen + 2 }; // +2 para padding
+            });
+
+            ws['!cols'] = colWidths;
+        }
+
+        async function exportarExcel(dietaId, nombreDieta) {
+            try {
+
+                /* =============================
+                   1. PACIENTE
+                ============================= */
+                const resPaciente = await fetch(`/api/pacientes/${pacienteId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const paciente = await resPaciente.json();
+                if (paciente.error) {
+                    alert('No se pudo obtener datos del paciente');
+                    return;
+                }
+
+                const genero = paciente.genero;
+                const edad = calcularEdad(paciente.fecha_nacimiento);
+
+                if (!genero || !edad) {
+                    alert('Datos incompletos del paciente');
+                    return;
+                }
+
+                /* =============================
+                   2. DIETA
+                ============================= */
+                const dieta = dietasGlobal.find(d => d.id === dietaId);
+                if (!dieta) {
+                    alert('No se encontró la dieta');
+                    return;
+                }
+
+                /* =============================
+                   3. RECOMENDADOS
+                ============================= */
+                const recomendados = calcularRecomendados({
+                    genero,
+                    edad,
+                    peso: dieta.peso,
+                    talla: dieta.talla,
+                    calorias: dieta.calorias
+                });
+
+                if (!recomendados) {
+                    alert('No se pudieron calcular los recomendados');
+                    return;
+                }
+
+                /* =============================
+                   4. TIEMPOS
+                ============================= */
+                const resTiempos = await fetch(`/api/dietas/${dietaId}/tiempos-alimentacion`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!resTiempos.ok) {
+                    alert('La dieta no tiene tiempos');
+                    return;
+                }
+
+                const tiempos = await resTiempos.json();
+                if (tiempos.length === 0) {
+                    alert('La dieta no tiene tiempos asignados');
+                    return;
+                }
+                //const cantidad = tiempos.cantidad_g;
+
+                /* =============================
+                   5. EXCEL DATA
+                ============================= */
+                const filas = [];
+
+                const totalDieta = {
+                    cantidad_g: 0,
+                    energia_kcal: 0,
+                    proteina_g: 0,
+                    grasa_g: 0,
+                    cho_total_g: 0,
+                    fibra_cruda_g: 0,
+                    calcio_mg: 0,
+                    fosforo_mg: 0,
+                    hierro_mg: 0,
+                    vitamina_a_ug: 0,
+                    tiamina_mg: 0,
+                    riboflavina_mg: 0,
+                    niacina_mg: 0,
+                    vitamina_c_mg: 0
+                };
+
+                /* =============================
+                   6. RECORRER TIEMPOS
+                ============================= */
+                for (const t of tiempos) {
+
+                    const totalTiempo = { ...totalDieta };
+                    Object.keys(totalTiempo).forEach(k => totalTiempo[k] = 0);
+
+                    const resAlimentos = await fetch(
+                        `/api/tiempos-alimentacion/${t.id}/alimentos`,
+                        { headers: { 'Authorization': `Bearer ${token}` } }
+                    );
+
+                    if (!resAlimentos.ok) continue;
+
+                    const alimentos = await resAlimentos.json();
+
+                    for (const a of alimentos) {
+                        const factor = a.cantidad_g / 100;
+                        const cantidad = Number(a.cantidad_g) || 0;
+
+                        const fila = {
+                            "Tiempo de comida": t.tipo,
+                            "Nombre del alimento": a.nombre,
+                            "Cantidad (gr/ml)": cantidad,
+                            "Kcal": a.energia_kcal * factor,
+                            "Proteina (gr)": a.proteina_g * factor,
+                            "Grasa (gr)": a.grasa_g * factor,
+                            "CHO (gr)": a.cho_total_g * factor,
+                            "Fibra (gr)": a.fibra_cruda_g * factor,
+                            "Calcio (mg)": a.calcio_mg * factor,
+                            "Fosforo (mg)": a.fosforo_mg * factor,
+                            "Hierro (mg)": a.hierro_mg * factor,
+                            "Vitamina A (ug)": a.vitamina_a_ug * factor,
+                            "Tiamina (mg)": a.tiamina_mg * factor,
+                            "Riboflavina (mg)": a.riboflavina_mg * factor,
+                            "Niacina (mg)": a.niacina_mg * factor,
+                            "Vitamina C (mg)": a.vitamina_c_mg * factor
+                        };
+
+                        filas.push(fila);
+
+                        totalTiempo.cantidad_g += cantidad;
+                        totalTiempo.energia_kcal += a.energia_kcal * factor;
+                        totalTiempo.proteina_g += a.proteina_g * factor;
+                        totalTiempo.grasa_g += a.grasa_g * factor;
+                        totalTiempo.cho_total_g += a.cho_total_g * factor;
+                        totalTiempo.fibra_cruda_g += a.fibra_cruda_g * factor;
+                        totalTiempo.calcio_mg += a.calcio_mg * factor;
+                        totalTiempo.fosforo_mg += a.fosforo_mg * factor;
+                        totalTiempo.hierro_mg += a.hierro_mg * factor;
+                        totalTiempo.vitamina_a_ug += a.vitamina_a_ug * factor;
+                        totalTiempo.tiamina_mg += a.tiamina_mg * factor;
+                        totalTiempo.riboflavina_mg += a.riboflavina_mg * factor;
+                        totalTiempo.niacina_mg += a.niacina_mg * factor;
+                        totalTiempo.vitamina_c_mg += a.vitamina_c_mg * factor;
+                    }
+
+                    filas.push({
+                        "Tiempo de comida": '',
+                        "Nombre del alimento": `Total ${t.tipo}`,
+                        "Cantidad (gr/ml)": totalTiempo.cantidad_g,
+                        "Kcal": totalTiempo.energia_kcal,
+                        "Proteina (gr)": totalTiempo.proteina_g,
+                        "Grasa (gr)": totalTiempo.grasa_g,
+                        "CHO (gr)": totalTiempo.cho_total_g,
+                        "Fibra (gr)": totalTiempo.fibra_cruda_g,
+                        "Calcio (mg)": totalTiempo.calcio_mg,
+                        "Fosforo (mg)": totalTiempo.fosforo_mg,
+                        "Hierro (mg)": totalTiempo.hierro_mg,
+                        "Vitamina A (ug)": totalTiempo.vitamina_a_ug,
+                        "Tiamina (mg)": totalTiempo.tiamina_mg,
+                        "Riboflavina (mg)": totalTiempo.riboflavina_mg,
+                        "Niacina (mg)": totalTiempo.niacina_mg,
+                        "Vitamina C (mg)": totalTiempo.vitamina_c_mg
+                    });
+
+                    Object.keys(totalDieta).forEach(k => totalDieta[k] += totalTiempo[k]);
+                }
+
+                /* =============================
+                   Totales Dieta
+                ============================= */
+                filas.push({
+                    "Tiempo de comida": '',
+                    "Nombre del alimento": 'Total General',
+                    "Cantidad (gr/ml)": totalDieta.cantidad_g,
+                    "Kcal": totalDieta.energia_kcal,
+                    "Proteina (gr)": totalDieta.proteina_g,
+                    "Grasa (gr)": totalDieta.grasa_g,
+                    "CHO (gr)": totalDieta.cho_total_g,
+                    "Fibra (gr)": totalDieta.fibra_cruda_g,
+                    "Calcio (mg)": totalDieta.calcio_mg,
+                    "Fosforo (mg)": totalDieta.fosforo_mg,
+                    "Hierro (mg)": totalDieta.hierro_mg,
+                    "Vitamina A (ug)": totalDieta.vitamina_a_ug,
+                    "Tiamina (mg)": totalDieta.tiamina_mg,
+                    "Riboflavina (mg)": totalDieta.riboflavina_mg,
+                    "Niacina (mg)": totalDieta.niacina_mg,
+                    "Vitamina C (mg)": totalDieta.vitamina_c_mg
+                });
+
+                /* =============================
+                   8. RECOMENDADO
+                ============================= */
+                filas.push({
+                    "Tiempo de comida": '',
+                    "Nombre del alimento": 'Recomendaciones nutricionales',
+                    "Cantidad (gr/ml)": '',
+                    "Kcal": Number(recomendados.energia_kcal) || 0,
+                    "Proteina (gr)": recomendados.proteina_g,
+                    "Grasa (gr)": f(recomendados.grasa_g),
+                    "CHO (gr)": recomendados.cho_total_g,
+                    "Fibra (gr)": recomendados.fibra_cruda_g,
+                    "Calcio (mg)": recomendados.calcio_mg,
+                    "Fosforo (mg)": recomendados.fosforo_mg,
+                    "Hierro (mg)": recomendados.hierro_mg,
+                    "Vitamina A (ug)": recomendados.vitamina_a_ug,
+                    "Tiamina (mg)": recomendados.tiamina_mg,
+                    "Riboflavina (mg)": recomendados.riboflavina_mg,
+                    "Niacina (mg)": recomendados.niacina_mg,
+                    "Vitamina C (mg)": recomendados.vitamina_c_mg
+                });
+
+                /* =============================
+                   9. ADECUACIÓN
+                ============================= */
+                filas.push({
+                    "Tiempo de comida": '',
+                    "Nombre del alimento": 'Grado de adecuacion',
+                    "Cantidad (gr/ml)": '',
+                    "Kcal": f((totalDieta.energia_kcal / recomendados.energia_kcal) * 100),
+                    "Proteina (gr)": f((totalDieta.proteina_g / recomendados.proteina_g) * 100),
+                    "Grasa (gr)": f((totalDieta.grasa_g / recomendados.grasa_g) * 100),
+                    "CHO (gr)": f((totalDieta.cho_total_g / recomendados.cho_total_g) * 100),
+                    "Fibra (gr)": f((totalDieta.fibra_cruda_g / recomendados.fibra_cruda_g) * 100),
+                    "Calcio (mg)": f((totalDieta.calcio_mg / recomendados.calcio_mg) * 100),
+                    "Fosforo (mg)": f((totalDieta.fosforo_mg / recomendados.fosforo_mg) * 100),
+                    "Hierro (mg)": f((totalDieta.hierro_mg / recomendados.hierro_mg) * 100),
+                    "Vitamina A (ug)": f((totalDieta.vitamina_a_ug / recomendados.vitamina_a_ug) * 100),
+                    "Tiamina (mg)": f((totalDieta.tiamina_mg / recomendados.tiamina_mg) * 100),
+                    "Riboflavina (mg)": f((totalDieta.riboflavina_mg / recomendados.riboflavina_mg) * 100),
+                    "Niacina (mg)": f((totalDieta.niacina_mg / recomendados.niacina_mg) * 100),
+                    "Vitamina C (mg)": f((totalDieta.vitamina_c_mg / recomendados.vitamina_c_mg) * 100)
+                });
+
+                const ws = XLSX.utils.json_to_sheet(filas);
+                autoAjustarColumnas(ws, filas);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'Dieta');
+                XLSX.writeFile(wb, `Dieta_${nombreDieta.replace(/\s+/g, '_')}.xlsx`);
+
+            } catch (err) {
+                console.error(err);
+                alert('Error al generar Excel');
+            }
+        }
+
+
+
+
+
+        const FACTOR_ACTIVIDAD = {
+            sedentario: 1.2,
+            ligero: 1.375,
+            moderado: 1.55,
+            activo: 1.725,
+            muy_activo: 1.9
+        };
+
+        function calcularGEB({ metodo, genero, edad, peso, talla }) {
+            if (!genero || !edad || !peso || !talla) return null;
+
+            const esHombre = genero.toLowerCase().startsWith('m');
+
+            switch (metodo) {
+
+                /* =============================
+                   Mifflin – St Jeor
+                ============================= */
+                case 'mifflin':
+                    return esHombre
+                        ? (10 * peso) + (6.25 * talla) - (5 * edad) + 5
+                        : (10 * peso) + (6.25 * talla) - (5 * edad) - 161;
+
+                /* =============================
+                   Harris – Benedict (revisada)
+                ============================= */
+                case 'harris':
+                    return esHombre
+                        ? 88.362 + (13.397 * peso) + (4.799 * talla) - (5.677 * edad)
+                        : 447.593 + (9.247 * peso) + (3.098 * talla) - (4.330 * edad);
+
+                /* =============================
+                   OMS / FAO / UNU
+                ============================= */
+                case 'oms':
+                    return esHombre
+                        ? (11.6 * peso) + (879)
+                        : (8.7 * peso) + (829);
+
+                default:
+                    return null;
+            }
+        }
+
+        function calcularGET(geb, nivelActividad) {
+            const factor = FACTOR_ACTIVIDAD[nivelActividad];
+            if (!geb || !factor) return null;
+            return geb * factor;
+        }
+
+        function calcularMoleculaCalorica(caloriasTotales) {
+            if (!caloriasTotales) return null;
+
+            // Distribución estándar
+            const porcCHO = 0.55;   // 55%
+            const porcPRO = 0.15;   // 15%
+            const porcGRA = 0.30;   // 30%
+
+            const cho_g = (caloriasTotales * porcCHO) / 4;
+            const pro_g = (caloriasTotales * porcPRO) / 4;
+            const gra_g = (caloriasTotales * porcGRA) / 9;
+
+            return {
+                cho_g,
+                pro_g,
+                gra_g,
+                porcCHO: porcCHO * 100,
+                porcPRO: porcPRO * 100,
+                porcGRA: porcGRA * 100
+            };
+        }
+
+        function calcularIMCPorEtapas(peso, tallaCm) {
+            if (!peso || !tallaCm) return null;
+
+            const tallaM = tallaCm / 100;
+            const imc = peso / (tallaM * tallaM);
+
+            let etapa = '';
+            let color = '';
+
+            if (imc < 16) {
+                etapa = 'Delgadez severa';
+                color = 'danger';
+            } else if (imc < 17) {
+                etapa = 'Delgadez moderada';
+                color = 'warning';
+            } else if (imc < 18.5) {
+                etapa = 'Delgadez leve';
+                color = 'warning';
+            } else if (imc < 25) {
+                etapa = 'Normal';
+                color = 'success';
+            } else if (imc < 30) {
+                etapa = 'Sobrepeso';
+                color = 'warning';
+            } else if (imc < 35) {
+                etapa = 'Obesidad grado I';
+                color = 'danger';
+            } else if (imc < 40) {
+                etapa = 'Obesidad grado II';
+                color = 'danger';
+            } else {
+                etapa = 'Obesidad grado III';
+                color = 'dark';
+            }
+
+            return {
+                imc: imc,
+                etapa: etapa,
+                color: color
+            };
+        }
+
+        /* =============================
+        CÁLCULOS BIOQUÍMICOS
+        ============================= */
+
+        function clasificarGlucosa(glucosa, hba1c) {
+            if (glucosa >= 126 || hba1c >= 6.5) return { texto: 'Diabetes', color: 'danger' };
+            if ((glucosa >= 100 && glucosa <= 125) || (hba1c >= 5.7 && hba1c <= 6.4))
+                return { texto: 'Prediabetes', color: 'warning' };
+            return { texto: 'Normal', color: 'success' };
+        }
+
+        function indiceAterogenico(colTotal, hdl) {
+            if (!colTotal || !hdl) return null;
+            const v = colTotal / hdl;
+            let riesgo = 'Bajo';
+            let color = 'success';
+            if (v >= 5) { riesgo = 'Alto'; color = 'danger'; }
+            else if (v >= 3.5) { riesgo = 'Moderado'; color = 'warning'; }
+            return { valor: v, riesgo, color };
+        }
+
+        function clasificarAlbumina(albumina) {
+            if (!albumina) return null;
+            if (albumina >= 3.5) return { texto: 'Normal', color: 'success' };
+            if (albumina >= 3.0) return { texto: 'Desnutrición leve', color: 'warning' };
+            if (albumina >= 2.5) return { texto: 'Desnutrición moderada', color: 'danger' };
+            return { texto: 'Desnutrición severa', color: 'danger' };
+        }
+
+        function evaluarAnemia(hb, ferritina, genero) {
+            if (!hb) return null;
+            const limite = genero === 'Masculino' ? 13 : 12;
+            if (hb < limite) {
+                if (ferritina && ferritina < 30)
+                    return { texto: 'Anemia ferropénica', color: 'danger' };
+                return { texto: 'Anemia no ferropénica', color: 'warning' };
+            }
+            return { texto: 'Normal', color: 'success' };
+        }
+
+        function clasificarVitaminaD(vd) {
+            if (!vd) return null;
+            if (vd < 20) return { texto: 'Deficiencia', color: 'danger' };
+            if (vd < 30) return { texto: 'Insuficiencia', color: 'warning' };
+            return { texto: 'Normal', color: 'success' };
+        }
+
+        function verDetallesDieta(id) {
+            const d = dietasGlobal.find(x => x.id === id);
+            if (!d) return;
+
+            const genero = dpGenero.textContent;
+            const edad = parseInt(dpEdad.textContent);
+
+            /* =============================
+               MÉTODOS DE CÁLCULO
+            ============================= */
+            const metodos = [
+                { id: 'mifflin', nombre: 'Mifflin–St Jeor' },
+                { id: 'harris', nombre: 'Harris–Benedict' },
+                { id: 'oms', nombre: 'OMS / FAO / UNU' }
+            ];
+
+            /* =============================
+               GASTO ENERGÉTICO
+            ============================= */
+            let htmlEnergia = '';
+
+            metodos.forEach(m => {
+                const geb = calcularGEB({
+                    metodo: m.id,
+                    genero,
+                    edad,
+                    peso: d.peso,
+                    talla: d.talla
+                });
+
+                const get = calcularGET(geb, d.nivel_actividad);
+
+                htmlEnergia += `
+                    <div class="col-md-4 border rounded p-2">
+                        <strong>${m.nombre}</strong><br>
+                        GEB: ${geb ? geb.toFixed(2) : '—'} kcal/día<br>
+                        GET: ${get ? get.toFixed(2) : '—'} kcal/día
+                    </div>
+                `;
+            });
+
+            /* =============================
+               MOLÉCULA CALÓRICA
+            ============================= */
+            const molecula = calcularMoleculaCalorica(d.calorias);
+            const imcData = calcularIMCPorEtapas(d.peso, d.talla);
+            const estadoGlucosa = clasificarGlucosa(d.glucosa, d.hba1c);
+            const aterogenico = indiceAterogenico(d.colesterol_total, d.hdl);
+            const estadoAlbumina = clasificarAlbumina(d.albumina);
+            const estadoAnemia = evaluarAnemia(d.hemoglobina, d.ferritina, genero);
+            const estadoVitD = clasificarVitaminaD(d.vitamina_d);
+
+            /* =============================
+               CONTENIDO MODAL
+            ============================= */
+            const contenedor = document.getElementById('contenidoDetallesDieta');
+
+            contenedor.innerHTML = `
+
+                <div class="col-md-6"><strong>Dieta:</strong> ${d.nombre}</div>
+                <div class="col-md-3"><strong>Peso:</strong> ${d.peso} kg</div>
+                <div class="col-md-3"><strong>Talla:</strong> ${d.talla} cm</div>
+                <div class="col-md-4"><strong>Nivel actividad:</strong> ${d.nivel_actividad}</div>
+                <div class="col-md-4"><strong>Calorías dieta:</strong> ${d.calorias} kcal</div>
+                <div class="col-md-4"><strong>Fecha:</strong> ${d.fecha_creacion?.substring(0, 10)}</div>
+
+                <hr>
+
+                <div class="col-12">
+                    <h6 class="text-primary">Gasto energético</h6>
+                </div>
+                ${htmlEnergia}
+
+                <hr>
+
+                <div class="col-12">
+                    <h6 class="text-success">Molécula calórica</h6>
+                </div>
+                ${molecula ? `
+                    <div class="col-md-4 border rounded p-2">
+                        <strong>Carbohidratos</strong><br>
+                        ${molecula.cho_g.toFixed(1)} g<br>
+                        (${molecula.porcCHO.toFixed(0)}%)
+                    </div>
+                    <div class="col-md-4 border rounded p-2">
+                        <strong>Proteínas</strong><br>
+                        ${molecula.pro_g.toFixed(1)} g<br>
+                        (${molecula.porcPRO}%)
+                    </div>
+                    <div class="col-md-4 border rounded p-2">
+                        <strong>Grasas</strong><br>
+                        ${molecula.gra_g.toFixed(1)} g<br>
+                        (${molecula.porcGRA}%)
+                    </div>
+                    ` : `
+                    <div class="col-12 text-muted">
+                        No se pudo calcular la molécula calórica
+                    </div>
+                `}
+
+                <hr>
+
+                <div class="col-12">
+                    <h6 class="text-warning">IMC por etapas</h6>
+                </div>
+                ${imcData ? `
+                    <div class="col-md-4 border rounded p-3 text-center bg-light">
+                        <strong>IMC</strong><br>
+                        <span class="fs-4">${imcData.imc.toFixed(2)}</span>
+                    </div>
+                    <div class="col-md-8 border rounded p-3 text-center bg-${imcData.color} text-white">
+                        <strong>Clasificación</strong><br>
+                        ${imcData.etapa}
+                    </div>
+                    ` : `
+                    <div class="col-12 text-muted">
+                        No se pudo calcular el IMC
+                    </div>
+                `}
+
+                <hr>
+
+                <div class="col-12">
+                    <h6 class="text-primary">Datos bioquimicos</h6>
+                </div>
+                ${mostrarSiExiste(d.glucosa, `
+                    <div class="col-md-3"><strong>Glucosa:</strong> ${d.glucosa}</div>
+                `)}
+                ${mostrarSiExiste(d.glucosa, `
+                    <div class="col-md-3"><strong>HbA1c:</strong> ${d.hba1c}</div>
+                `)}
+                ${mostrarSiExiste(d.glucosa, `
+                    <div class="col-md-3"><strong>Colesterol total:</strong> ${d.colesterol_total}</div>
+                `)}
+                ${mostrarSiExiste(d.glucosa, `
+                    <div class="col-md-3"><strong>LDL:</strong> ${d.ldl}</div>
+                `)}
+                ${mostrarSiExiste(d.glucosa, `
+                    <div class="col-md-3"><strong>HDL:</strong> ${d.hdl}</div>
+                `)}
+                ${mostrarSiExiste(d.glucosa, `
+                    <div class="col-md-3"><strong>Triglicéridos:</strong> ${d.trigliceridos}</div>
+                `)}
+                ${mostrarSiExiste(d.glucosa, `
+                    <div class="col-md-3"><strong>Albumina:</strong> ${d.albumina}</div>
+                `)}
+                ${mostrarSiExiste(d.glucosa, `
+                    <div class="col-md-3"><strong>Proteinas totales:</strong> ${d.proteinas_totales}</div>
+                `)}
+                ${mostrarSiExiste(d.glucosa, `
+                    <div class="col-md-3"><strong>Hemoglobina:</strong> ${d.hemoglobina}</div>
+                `)}
+                ${mostrarSiExiste(d.glucosa, `
+                    <div class="col-md-3"><strong>Ferritina:</strong> ${d.ferritina}</div>
+                `)}
+                ${mostrarSiExiste(d.glucosa, `
+                    <div class="col-md-3"><strong>Calcio:</strong> ${d.calcio}</div>    
+                `)}
+                ${mostrarSiExiste(d.glucosa, `
+                    <div class="col-md-3"><strong>Fosforo:</strong> ${d.fosforo}</div>
+                `)}
+                ${mostrarSiExiste(d.glucosa, `
+                    <div class="col-md-3"><strong>Vitamina D:</strong> ${d.vitamina_d}</div>
+                `)}
+                ${mostrarSiExiste(d.glucosa, `
+                    <div class="col-md-3"><strong>Vitamina B12:</strong> ${d.vitamina_b12}</div>
+                `)}
+
+                <hr>
+
+                <div class="col-12">
+                    <h6 class="text-success">Interpretación de datos bioquimicos</h6>
+                </div>
+                
+                ${mostrarSiExiste(d.glucosa || d.hba1c, `
+                    <div class="col-md-4 border rounded p-2 bg-${estadoGlucosa.color} text-white">
+                        <strong>Estado glucémico</strong><br>
+                        ${estadoGlucosa.texto}
+                    </div>
+                `)}
+                ${aterogenico ? `
+                    <div class="col-md-4 border rounded p-2 bg-${aterogenico.color} text-white">
+                        <strong>Índice aterogénico</strong><br>
+                        ${aterogenico.valor.toFixed(2)}<br>
+                        Riesgo ${aterogenico.riesgo}
+                    </div>
+                ` : ''}
+                ${estadoAlbumina ? `
+                    <div class="col-md-4 border rounded p-2 bg-${estadoAlbumina.color} text-white">
+                        <strong>Estado proteico</strong><br>
+                        ${estadoAlbumina.texto}
+                    </div>
+                ` : ''}
+                ${estadoAnemia ? `
+                    <div class="col-md-4 border rounded p-2 bg-${estadoAnemia.color} text-white">
+                        <strong>Anemia</strong><br>
+                        ${estadoAnemia.texto}
+                    </div>
+                ` : ''}
+                ${estadoVitD ? `
+                    <div class="col-md-4 border rounded p-2 bg-${estadoVitD.color} text-white">
+                        <strong>Vitamina D</strong><br>
+                        ${estadoVitD.texto}
+                    </div>
+                ` : ''}
+            `;
+
+            new bootstrap.Modal(modalDetallesDieta).show();
+        }
+
+        function mostrarSiExiste(valor, html) {
+            return (valor !== null && valor !== undefined && valor !== '') ? html : '';
+        }
+
+    </script>
+
+</body>
+
+</html>
